@@ -1,0 +1,12 @@
+@GroceryReceiptAnalyzer_HostAddress = http://localhost:5156
+
+GET {{GroceryReceiptAnalyzer_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+
+GET {{GroceryReceiptAnalyzer_HostAddress}}/api/receipts/
+Accept: application/json
+
+###
