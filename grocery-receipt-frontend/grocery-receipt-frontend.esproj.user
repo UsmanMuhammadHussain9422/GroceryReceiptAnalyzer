@@ -6,7 +6,7 @@
   "name": "localhost (Chrome)",
   "type": "chrome",
   "request": "launch",
-  "url": "http://localhost:3000",
+  "url": "http://localhost:3001",
   "webRoot": "D:\\GITHUB\\GroceryReceiptAnalyzer\\Grocery-Receipt-Frontend"
 }</LaunchJsonTarget>
   </PropertyGroup>

@@ -35,6 +35,20 @@ namespace GroceryReceiptAnalyzer.Controllers
             }
         }
 
+        [HttpGet("health")]
+        public ActionResult<bool> GetHealth()
+        {
+            try
+            {
+                return Ok(true);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in Connection Health");
+                return StatusCode(500, "An error occurred while retrieving connection health status.");
+            }
+        }
+
         /// <summary>
         /// Get spending breakdown by category
         /// </summary>

@@ -1,4 +1,6 @@
+using GroceryReceiptAnalyzer.Models.DTOs;
 using GroceryReceiptAnalyzer.Services.Interfaces;
+using Microsoft.Extensions.Configuration;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using SixLabors.ImageSharp.Processing;
@@ -10,17 +12,31 @@ namespace GroceryReceiptAnalyzer.Services.Implementations
     public class TesseractOcrService : IOcrService, IDisposable
     {
         private readonly TesseractEngine _engine;
+        private readonly IConfiguration _configuration;
         private readonly ILogger<TesseractOcrService> _logger;
 
-        public TesseractOcrService(ILogger<TesseractOcrService> logger)
+        public TesseractOcrService(IConfiguration configuration, ILogger<TesseractOcrService> logger)
         {
+            _configuration = configuration;
             _logger = logger;
+
+            var tesseractDataPath = _configuration["OCR:TesseractDataPath"] ?? "./tessdata";
+            var language = _configuration["OCR:Language"] ?? "deu";
+            var multiLanguage = _configuration["OCR:MultiLanguage"] ?? "deu+eng";
+            var confidenceThreshold = float.Parse(_configuration["OCR:ConfidenceThreshold"] ?? "0.7");
 
             try
             {
                 // Initialize Tesseract engine with English language data
-                _engine = new TesseractEngine(@"./tessdata", "eng", EngineMode.Default);
-                _engine.SetVariable("tessedit_char_whitelist", "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,$()- /");
+                _engine = new TesseractEngine(tesseractDataPath, multiLanguage, EngineMode.Default);
+                _engine.SetVariable("tessedit_char_whitelist",
+                    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz" +
+                    "ƒ÷‹‰ˆ¸ﬂ" + // German umlauts and eszett
+                    "0123456789" +
+                    ".,Ä$%*-+/\\()[]{}:;!?\"' ");
+                // Better preprocessing for receipts
+                _engine.SetVariable("tessedit_pageseg_mode", "6"); // Uniform block of text
+                _engine.SetVariable("preserve_interword_spaces", "1");
             }
             catch (Exception ex)
             {
@@ -42,10 +58,15 @@ namespace GroceryReceiptAnalyzer.Services.Implementations
                 _logger.LogInformation("Starting OCR text extraction");
 
                 // Preprocess image for better OCR results
-                var processedImageData = await PreprocessImageAsync(imageStream);
+                //var processedImageData = await PreprocessImageAsync(imageStream);
+
+                // read bytes
+                using var ms = new MemoryStream();
+                imageStream.CopyTo(ms);
+                var bytes = ms.ToArray();
 
                 // Perform OCR
-                using var img = Pix.LoadFromMemory(processedImageData);
+                using var img = Pix.LoadFromMemory(bytes);
                 using var page = _engine.Process(img);
 
                 var text = page.GetText();
@@ -88,6 +109,11 @@ namespace GroceryReceiptAnalyzer.Services.Implementations
         public void Dispose()
         {
             _engine?.Dispose();
+        }
+
+        public Task<ReceiptDto> ExtractTextAsync(IFormFile imageStream)
+        {
+            throw new NotImplementedException();
         }
     }
 }

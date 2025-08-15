@@ -56,15 +56,19 @@ namespace GroceryReceiptAnalyzer.Services.Implementations
 
         public async Task<List<CategorySpendingDto>> GetCategorySpendingAsync()
         {
-            var categorySpending = await _context.ReceiptItems
-                .GroupBy(ri => ri.Category)
-                .Select(g => new CategorySpendingDto
+            var items = await _context.ReceiptItems
+                    .Select(item => new { item.Category, item.TotalPrice })
+                    .ToListAsync();
+
+            var categorySpending = items
+                .GroupBy(item => item.Category)
+                .Select(group => new CategorySpendingDto
                 {
-                    Category = g.Key,
-                    Amount = g.Sum(ri => ri.Price * ri.Quantity)
+                    Category = group.Key,
+                    Amount = group.Sum(item => item.TotalPrice)
                 })
-                .OrderByDescending(cs => cs.Amount)
-                .ToListAsync();
+                .OrderByDescending(cs => cs.Amount) // This now happens in memory
+                .ToList();
 
             return categorySpending;
         }

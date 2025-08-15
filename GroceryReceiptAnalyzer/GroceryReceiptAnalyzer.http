@@ -1,4 +1,4 @@
-@GroceryReceiptAnalyzer_HostAddress = http://localhost:5156
+@GroceryReceiptAnalyzer_HostAddress = http://localhost:7139
 
 GET {{GroceryReceiptAnalyzer_HostAddress}}/weatherforecast/
 Accept: application/json
@@ -7,6 +7,12 @@ Accept: application/json
 
 
 GET {{GroceryReceiptAnalyzer_HostAddress}}/api/receipts/
+Accept: application/json
+
+###
+
+
+GET {{GroceryReceiptAnalyzer_HostAddress}}/api/analytics/health
 Accept: application/json
 
 ###

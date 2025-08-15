@@ -49,24 +49,24 @@ namespace GroceryReceiptAnalyzer.Services.Implementations
                 }
 
                 // Extract text using OCR
-                string ocrText;
+                ReceiptDto receiptDto;
                 using (var stream = imageFile.OpenReadStream())
                 {
-                    ocrText = await _ocrService.ExtractTextAsync(stream);
+                    receiptDto = await _ocrService.ExtractTextAsync(imageFile);
                 }
 
-                _logger.LogInformation($"OCR extracted text length: {ocrText.Length}");
 
-                // Parse the OCR text to extract receipt data
-                var parsedReceipt = ReceiptParser.ParseReceiptText(ocrText);
 
-                // Create the receipt in database
-                var receipt = await CreateReceiptInternalAsync(parsedReceipt, filePath, ocrText);
+                //// Parse the OCR text to extract receipt data
+                //var parsedReceipt = ReceiptParser.ParseReceiptText(ocrText);
+
+                //// Create the receipt in database
+                //var receipt = await CreateReceiptInternalAsync(parsedReceipt, filePath, ocrText);
 
                 // Update price history
-                await UpdatePriceHistoryAsync(receipt);
+                await UpdatePriceHistoryAsync(receiptDto);
 
-                return receipt;
+                return receiptDto;
             }
             catch (Exception ex)
             {
