@@ -49,24 +49,36 @@ namespace GroceryReceiptAnalyzer.Services.Implementations
                 }
 
                 // Extract text using OCR
-                ReceiptDto receiptDto;
+                ReceiptDto extractedReceiptDto;
                 using (var stream = imageFile.OpenReadStream())
                 {
-                    receiptDto = await _ocrService.ExtractTextAsync(imageFile);
+                    extractedReceiptDto = await _ocrService.ExtractTextAsync(imageFile);
                 }
 
 
 
-                //// Parse the OCR text to extract receipt data
-                //var parsedReceipt = ReceiptParser.ParseReceiptText(ocrText);
+                // Convert the extracted ReceiptDto to CreateReceiptDto for saving
+                var createReceiptDto = new CreateReceiptDto
+                {
+                    StoreName = extractedReceiptDto.StoreName,
+                    Date = extractedReceiptDto.Date,
+                    Total = extractedReceiptDto.Total,
+                    Items = extractedReceiptDto.Items.Select(item => new CreateReceiptItemDto
+                    {
+                        Name = item.Name,
+                        Category = item.Category,
+                        Price = item.Price,
+                        Quantity = (int)item.Quantity // Convert long to int
+                    }).ToList()
+                };
 
-                //// Create the receipt in database
-                //var receipt = await CreateReceiptInternalAsync(parsedReceipt, filePath, ocrText);
+                // Create the receipt in database
+                var savedReceiptDto = await CreateReceiptInternalAsync(createReceiptDto, filePath);
 
                 // Update price history
-                await UpdatePriceHistoryAsync(receiptDto);
+                await UpdatePriceHistoryAsync(extractedReceiptDto);
 
-                return receiptDto;
+                return savedReceiptDto;
             }
             catch (Exception ex)
             {

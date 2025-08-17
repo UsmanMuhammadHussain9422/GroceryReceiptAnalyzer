@@ -65,3 +65,9 @@ _ReSharper*/
 *.zip
 *.tar.gz
 *.7z
+
+./wwwroot/uploads/
+*.jpg
+
+# Ignore SQLite database
+*.db
